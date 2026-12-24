@@ -1,2 +1,2 @@
 # nfc-card
-Artem's NFC Digital Business Card
+Baranets Artem's NFC Digital Business Card

@@ -205,7 +205,7 @@
 </head>
 <body>
   <canvas id="bgCanvas"></canvas>
-  <audio id="bgMusic" src="bg-music.mp3" loop preload="auto"></audio>
+  <audio id="bgMusic" src="bg-music.mp3" loop preload="auto" playsinline></audio>
 
   <div id="boot">
     <div>
@@ -375,12 +375,36 @@
     let soundOn = true;
     let audioCtx = null;
 
-    /* ===== 1. Web Audio Synth (SFX) ===== */
+    /* ===== 1. Web Audio Synth (SFX) + GainNode for MP3 ===== */
+    let musicOn = false;
+    let userMuted = false;
+    const bgMusic = $('bgMusic');
+    let musicSource = null;
+    let musicGain = null;
+    const MUSIC_LEVEL = 0.08; // тут крутиш гучність музики (0.01 - 1.0)
+    bgMusic.volume = MUSIC_LEVEL;
+
     function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!musicSource && audioCtx) {
+        try {
+          musicSource = audioCtx.createMediaElementSource(bgMusic);
+          musicGain = audioCtx.createGain();
+          musicGain.gain.value = MUSIC_LEVEL;
+          musicSource.connect(musicGain);
+          musicGain.connect(audioCtx.destination);
+        } catch (e) {
+          bgMusic.volume = MUSIC_LEVEL;
+        }
+      }
     }
-    function beep(freq = 440, dur = 0.08, type = 'sine', vol = 0.18) {
+
+    function beep(freq = 440, dur = 0.08, type = 'sine', vol = 0.30) {
       if (!soundOn) return;
       try {
         initAudio();
@@ -396,21 +420,15 @@
         osc.stop(audioCtx.currentTime + dur);
       } catch (e) {}
     }
-    const playSuccess = () => { beep(523, 0.09, 'triangle', 0.22); setTimeout(() => beep(659, 0.09, 'triangle', 0.22), 80); setTimeout(() => beep(784, 0.14, 'triangle', 0.24), 160); };
-    const playFail = () => { beep(190, 0.14, 'sawtooth', 0.16); setTimeout(() => beep(140, 0.18, 'sawtooth', 0.16), 110); };
-    const playWin = () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.25), i * 110)); };
+    const playSuccess = () => { beep(523, 0.09, 'triangle', 0.32); setTimeout(() => beep(659, 0.09, 'triangle', 0.32), 80); setTimeout(() => beep(784, 0.14, 'triangle', 0.34), 160); };
+    const playFail = () => { beep(190, 0.14, 'sawtooth', 0.26); setTimeout(() => beep(140, 0.18, 'sawtooth', 0.26), 110); };
+    const playWin = () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.35), i * 110)); };
 
     $('soundToggle').onclick = () => {
       soundOn = !soundOn;
       $('soundToggle').textContent = soundOn ? '🔊' : '🔇';
       if (soundOn) beep(660, 0.06);
     };
-
-    /* ===== Background MP3 Music (Auto + First Gesture) ===== */
-    let musicOn = false;
-    let userMuted = false;
-    const bgMusic = $('bgMusic');
-    bgMusic.volume = 0.08;
 
     function updateMusicBtn() {
       const btn = $('musicToggle');
@@ -430,6 +448,7 @@
     }
 
     function toggleMusic() {
+      initAudio();
       if (musicOn) {
         bgMusic.pause();
         musicOn = false;
@@ -450,6 +469,7 @@
     }
 
     function onFirstInteract(e) {
+      initAudio();
       if (e.target.closest('#musicToggle')) return;
       startMusic();
     }
@@ -542,7 +562,7 @@
         const val = btn.dataset.copy;
         try {
           await navigator.clipboard.writeText(val);
-          beep(700, 0.05, 'sine', 0.18);
+          beep(700, 0.05, 'sine', 0.28);
           showToast(lang === 'uk' ? `Скопійовано: ${val}` : `Copied: ${val}`);
         } catch (e) {
           showToast(lang === 'uk' ? 'Не вдалося скопіювати' : 'Copy failed');
@@ -688,7 +708,7 @@
       if (now - lastHit > 2500) hit = 0;
       lastHit = now;
       hit++;
-      beep(320 + hit * 95, 0.07, 'triangle', 0.22);
+      beep(320 + hit * 95, 0.07, 'triangle', 0.30);
       ratBtn.style.transform = `scale(${1 + hit * 0.04}) rotate(${hit % 2 ? -10 : 10}deg)`;
       ratBtn.style.boxShadow = `0 0 ${8 + hit * 6}px var(--neon)`;
       if (hit >= 5) {
@@ -744,7 +764,7 @@
         b.disabled = hackStep === 0 ? r !== 0 : (hackStep % 2 === 1 ? c !== hackLast[1] : r !== hackLast[0]);
         if (hackLast && r === hackLast[0] && c === hackLast[1]) b.disabled = true;
         b.onclick = () => {
-          beep(480, 0.04, 'sine', 0.16);
+          beep(480, 0.04, 'sine', 0.26);
           const t = targets[hackIndex], x = codes[r][c];
           hackMatched = x === t[hackMatched] ? hackMatched + 1 : x === t[0] ? 1 : 0;
           hackLast = [r, c]; hackStep++;

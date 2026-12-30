@@ -36,6 +36,8 @@
     .badge:hover { background: #143828; transform: translateY(-1px); }
     .badge.trusted { background: linear-gradient(90deg, #16442c, #1f5c3a); color: #b8ffd2; border-color: #6effaa; box-shadow: 0 0 12px rgba(37,220,125,.3); cursor: default; }
 
+    .main-controls { float: right; display: flex; gap: 6px; }
+
     hr { border: 0; height: 1px; background: var(--neon); opacity: .65; margin: 18px 0; box-shadow: 0 0 8px var(--neon); }
     .btn-row { display: flex; gap: 8px; margin: 10px 0; align-items: stretch; }
     .btn-row .btn { margin: 0; flex: 1; }
@@ -52,10 +54,10 @@
     }
     .copy-btn:hover { background: #163a2b; border-color: var(--neon); }
 
-    .btn { display: block; width: 100%; padding: 17px; margin: 10px 0; background: #102a1f; border: 1px solid #2b6847; border-radius: 14px; color: #dcffe9; text-decoration: none; font: 700 16px system-ui; cursor: pointer; }
+    .btn { display: block; width: 100%; padding: 17px; margin: 10px 0; background: #102a1f; border: 1px solid #2b6847; border-radius: 14px; color: #dcffe9; text-decoration: none; font: 700 16px system-ui; cursor: pointer; text-align: center; }
     .btn.primary { background: linear-gradient(90deg, #25dc7d, #a2ffb6); color: #062217; border: 0; }
-    .lang { background: #102c20; color: white; border: 1px solid #4c8662; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
-    .mainLang { float: right; }
+    .lang { background: #102c20; color: white; border: 1px solid #4c8662; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 14px; }
+    .lang.active { border-color: var(--neon); color: var(--neon); box-shadow: 0 0 10px hsla(var(--h) 100% 57% / .25); }
     .ratButton { border: 2px solid var(--neon); background: #163225; border-radius: 50%; width: 70px; height: 70px; padding: 0; overflow: hidden; cursor: pointer; margin-top: 10px; transition: transform .18s ease, box-shadow .18s ease; }
     .ratButton img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -97,9 +99,9 @@
     .overall-track { height: 8px; background: #102b1f; border: 1px solid #2b6847; border-radius: 8px; overflow: hidden; }
     .overall-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #25dc7d, #a2ffb6); box-shadow: 0 0 10px var(--neon); transition: width .35s ease; }
 
-    .npc { border: 1px solid #3a6b4e; border-radius: 12px; padding: 15px; text-align: center; margin: 15px 0; background: #10281c; }
-    .npcArt { position: relative; width: 150px; margin: auto; }
-    .npcArt img { width: 150px; height: 150px; object-fit: cover; border-radius: 14px; display: block; margin: 0 auto 8px; }
+    .npc { border: 1px solid #3a6b4e; border-radius: 12px; padding: 12px; text-align: center; margin: 10px 0; background: #10281c; }
+    .npcArt { position: relative; width: 126px; margin: auto; }
+    .npcArt img { width: 126px; height: 126px; object-fit: cover; border-radius: 14px; display: block; margin: 0 auto 6px; }
     .thought { position: absolute; right: -32px; top: 0; background: #e4fff1; color: #06371d; border: 2px solid #4bda8b; border-radius: 22px; padding: 8px; font-size: 15px; box-shadow: 0 0 15px #32e88155; }
     .npc strong { color: var(--neon); }
     .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
@@ -130,6 +132,51 @@
     .cipherOptions button { margin: 0; letter-spacing: 0.08em; }
     .progress { color: var(--neon); font-weight: 700; }
 
+    /* Стильна секретна картка вкінці квесту */
+    .secret-card {
+      margin-top: 10px;
+      padding: 14px;
+      background: linear-gradient(160deg, #0c261b 0%, #071911 100%);
+      border: 1px solid var(--neon);
+      border-radius: 16px;
+      box-shadow: 0 0 24px hsla(var(--h) 100% 57% / .2), inset 0 0 18px hsla(var(--h) 100% 57% / .08);
+      text-align: left;
+      position: relative;
+    }
+    .secret-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #2e7752;
+      font: 800 12px 'Courier New', monospace;
+      letter-spacing: 0.1em;
+      color: var(--neon);
+    }
+    .secret-pill {
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: #133c29;
+      border: 1px solid #49c483;
+      color: #b8ffd2;
+      font-size: 10px;
+    }
+    .secret-card .btn-row { margin: 10px 0 0; }
+    .secret-card .btn {
+      padding: 12px 14px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .secret-card .btn:not(.primary) {
+      background: #112e22;
+      border-color: #317a54;
+    }
+    .secret-card .btn:not(.primary):hover { background: #16402e; border-color: var(--neon); }
+
     #toast {
       position: fixed;
       left: 50%;
@@ -158,6 +205,7 @@
 </head>
 <body>
   <canvas id="bgCanvas"></canvas>
+  <audio id="bgMusic" src="bg-music.mp3" loop preload="auto"></audio>
 
   <div id="boot">
     <div>
@@ -168,7 +216,10 @@
   </div>
 
   <main class="card">
-    <button id="lang" class="lang mainLang">EN</button>
+    <div class="main-controls">
+      <button id="musicToggle" class="lang" title="Кіберпанк-ембієнт / Music">♪ OFF</button>
+      <button id="lang" class="lang">EN</button>
+    </div>
     <div class="micro" data-uk="◇ ЦИФРОВА ОСОБИСТІСТЬ · NFC" data-en="◇ DIGITAL IDENTITY · NFC">◇ ЦИФРОВА ОСОБИСТІСТЬ · NFC</div>
     <img class="logo" id="logo" src="logo.png" alt="Логотип АБ">
     <h1 data-uk="Баранець Артем" data-en="Baranets Artem">Баранець Артем</h1>
@@ -289,11 +340,25 @@
       </div>
 
       <div id="win" class="hidden">
-        <p class="progress">ACCESS LEVEL: TRUSTED</p>
+        <p class="progress" style="margin:6px 0 8px;">ACCESS LEVEL: TRUSTED</p>
         <button id="reveal" class="btn primary" data-uk="Отримати секретний контакт" data-en="Unlock secret contact">Отримати секретний контакт</button>
         <div id="reward" class="hidden">
-          <button id="saveSecret" class="btn primary" data-uk="Зберегти мій контакт" data-en="Save my contact">Зберегти мій контакт</button>
-          <p><a href="tel:+380676049737">+380676049737</a> · <a href="https://t.me/MagnusUA">@MagnusUA</a></p>
+          <div class="secret-card">
+            <div class="secret-header">
+              <span data-uk="◈ ЗАКРИТИЙ КАНАЛ" data-en="◈ ENCRYPTED CHANNEL">◈ ЗАКРИТИЙ КАНАЛ</span>
+              <span class="secret-pill">DECRYPTED</span>
+            </div>
+            <button id="saveSecret" class="btn primary" style="margin-top:0;" data-uk="✦ Зберегти секретний контакт" data-en="✦ Save secret contact">✦ Зберегти секретний контакт</button>
+            <div class="btn-row">
+              <a class="btn" href="tel:+380676049737">☎ +380 67 604 97 37</a>
+              <button class="copy-btn" type="button" data-copy="+380676049737" title="Копіювати номер">⧉</button>
+            </div>
+            <div class="btn-row">
+              <a class="btn" href="https://t.me/MagnusUA">✈ Telegram · @MagnusUA</a>
+              <button class="copy-btn" type="button" data-copy="@MagnusUA" title="Копіювати нік">⧉</button>
+            </div>
+            <button id="replayQuest" class="btn" style="margin-top:10px; font-size:13px; padding:10px;" data-uk="↻ Пройти випробування ще раз" data-en="↻ Replay challenges">↻ Пройти випробування ще раз</button>
+          </div>
         </div>
       </div>
     </div>
@@ -310,12 +375,15 @@
     let soundOn = true;
     let audioCtx = null;
 
-    /* ===== 1. Web Audio Synth ===== */
+    /* ===== 1. Web Audio Synth (SFX) ===== */
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
     function beep(freq = 440, dur = 0.08, type = 'sine', vol = 0.06) {
       if (!soundOn) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        initAudio();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
@@ -337,6 +405,33 @@
       $('soundToggle').textContent = soundOn ? '🔊' : '🔇';
       if (soundOn) beep(660, 0.06);
     };
+
+    /* ===== Background MP3 Music ===== */
+    let musicOn = false;
+    const bgMusic = $('bgMusic');
+    bgMusic.volume = 0.45;
+
+    function toggleMusic(forceState) {
+      musicOn = typeof forceState === 'boolean' ? forceState : !musicOn;
+      const btn = $('musicToggle');
+      if (musicOn) {
+        bgMusic.play().then(() => {
+          btn.textContent = '♪ ON';
+          btn.classList.add('active');
+        }).catch(() => {
+          musicOn = false;
+          btn.textContent = '♪ OFF';
+          btn.classList.remove('active');
+          showToast(lang === 'uk' ? 'Файл bg-music.mp3 не знайдено' : 'bg-music.mp3 not found');
+        });
+      } else {
+        bgMusic.pause();
+        btn.textContent = '♪ OFF';
+        btn.classList.remove('active');
+      }
+    }
+
+    $('musicToggle').onclick = () => toggleMusic();
 
     /* ===== 2. Interactive Matrix/Particles Canvas ===== */
     const canvas = $('bgCanvas');
@@ -458,7 +553,8 @@
       iqSwap: ['Три помилки! Міняю нейротест на інший.', 'Three mistakes! Switching to another neural test.'],
       cipher: ['Останній рубіж! Розшифруй моє слово.', 'Final barrier! Decrypt my word.'],
       cipherFail: ['Не той шифр, людино. Спробуй ще раз!', 'Wrong cipher, human. Try again!'],
-      win: ['Усі 10 випробувань пройдено! Лариса дозволяє доступ.', 'All 10 trials passed! Larisa grants access.']
+      win: ['Усі 10 випробувань пройдено! Лариса дозволяє доступ.', 'All 10 trials passed! Larisa grants access.'],
+      winTrusted: ['З поверненням, свій! Лариса тебе впізнала — ось твій закритий канал.', 'Welcome back! Larisa recognizes you — here is your encrypted channel.']
     };
 
     const bonusLines = {
@@ -566,8 +662,17 @@
         hit = 0;
         ratBtn.style.transform = '';
         ratBtn.style.boxShadow = '';
-        updateOverallProgress(0);
-        show('welcome');
+        if (localStorage.getItem('larisa_trusted') === '1') {
+          updateOverallProgress(10);
+          $('reveal').classList.add('hidden');
+          $('reward').classList.remove('hidden');
+          show('win', 'winTrusted');
+        } else {
+          updateOverallProgress(0);
+          $('reveal').classList.remove('hidden');
+          $('reward').classList.add('hidden');
+          show('welcome');
+        }
         $('secret').classList.remove('hidden');
       }
     };
@@ -789,6 +894,13 @@
     }
 
     $('next').onclick = next;
+    $('replayQuest').onclick = () => {
+      beep(580, 0.06);
+      updateOverallProgress(0);
+      $('reveal').classList.remove('hidden');
+      $('reward').classList.add('hidden');
+      show('welcome');
+    };
     $('start').onclick = () => { beep(600, 0.06); hackIndex = 0; updateOverallProgress(0); setupHack(); show('hack'); };
     setInterval(() => { document.documentElement.style.setProperty('--h', Math.round(155 + 85 * Math.sin(Date.now() / 1000 * 2 * Math.PI / 12))); }, 160);
     setPortrait('welcome');

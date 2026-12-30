@@ -217,7 +217,7 @@
 
   <main class="card">
     <div class="main-controls">
-      <button id="musicToggle" class="lang" title="Кіберпанк-ембієнт / Music">♪ OFF</button>
+      <button id="musicToggle" class="lang" title="Звук / Sound">🔇</button>
       <button id="lang" class="lang">EN</button>
     </div>
     <div class="micro" data-uk="◇ ЦИФРОВА ОСОБИСТІСТЬ · NFC" data-en="◇ DIGITAL IDENTITY · NFC">◇ ЦИФРОВА ОСОБИСТІСТЬ · NFC</div>
@@ -372,16 +372,15 @@
     let wrong = 0, chosen = null, step = 0, busy = false, hit = 0, lastHit = 0;
     let lastMessage = 'hackWin', lastNpcKey = 'welcome', lastNpcVariant = 0;
     let trialsDone = 0;
-    let soundOn = true;
     let audioCtx = null;
 
-    /* ===== 1. Web Audio Synth (SFX) + GainNode for MP3 ===== */
-    let musicOn = false;
-    let userMuted = false;
+    /* ===== 1. Unified Audio Control (SFX + Background MP3) ===== */
+    let soundOn = true;      // Загальний перемикач: вмикає/вимикає і кліки, і музику
+    let musicPlaying = false;
     const bgMusic = $('bgMusic');
     let musicSource = null;
     let musicGain = null;
-    const MUSIC_LEVEL = 0.28; // тут крутиш гучність музики (0.01 - 1.0)
+    const MUSIC_LEVEL = 0.18; // Комфортна гучність фону (0.01 - 1.0)
     bgMusic.volume = MUSIC_LEVEL;
 
     function initAudio() {
@@ -404,6 +403,14 @@
       }
     }
 
+    function updateAudioButtons() {
+      const active = soundOn;
+      $('musicToggle').textContent = active ? '🔊' : '🔇';
+      $('musicToggle').classList.toggle('active', active);
+      $('soundToggle').textContent = active ? '🔊' : '🔇';
+      $('soundToggle').classList.toggle('active', active);
+    }
+
     function beep(freq = 440, dur = 0.08, type = 'sine', vol = 0.30) {
       if (!soundOn) return;
       try {
@@ -424,53 +431,41 @@
     const playFail = () => { beep(190, 0.14, 'sawtooth', 0.26); setTimeout(() => beep(140, 0.18, 'sawtooth', 0.26), 110); };
     const playWin = () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.35), i * 110)); };
 
-    $('soundToggle').onclick = () => {
-      soundOn = !soundOn;
-      $('soundToggle').textContent = soundOn ? '🔊' : '🔇';
-      if (soundOn) beep(660, 0.06);
-    };
-
-    function updateMusicBtn() {
-      const btn = $('musicToggle');
-      btn.textContent = musicOn ? '♪ ON' : '♪ OFF';
-      btn.classList.toggle('active', musicOn);
-    }
-
     function startMusic() {
-      if (musicOn || userMuted) return;
+      if (!soundOn || musicPlaying) return;
       bgMusic.play().then(() => {
-        musicOn = true;
-        updateMusicBtn();
+        musicPlaying = true;
+        updateAudioButtons();
         removeUnlockListeners();
       }).catch(() => {
-        // Браузер заблокував автозапуск — чекаємо першого кліку
+        // Браузер заблокував автозапуск — чекаємо першого дотику
       });
     }
 
-    function toggleMusic() {
+    function toggleAllAudio() {
       initAudio();
-      if (musicOn) {
-        bgMusic.pause();
-        musicOn = false;
-        userMuted = true;
-        updateMusicBtn();
-      } else {
-        userMuted = false;
+      soundOn = !soundOn;
+      if (soundOn) {
+        updateAudioButtons();
+        beep(660, 0.06, 'sine', 0.24);
         bgMusic.play().then(() => {
-          musicOn = true;
-          updateMusicBtn();
+          musicPlaying = true;
+          updateAudioButtons();
           removeUnlockListeners();
         }).catch(() => {
-          musicOn = false;
-          updateMusicBtn();
+          musicPlaying = false;
           showToast(lang === 'uk' ? 'Файл bg-music.mp3 не знайдено' : 'bg-music.mp3 not found');
         });
+      } else {
+        bgMusic.pause();
+        musicPlaying = false;
+        updateAudioButtons();
       }
     }
 
     function onFirstInteract(e) {
+      if (e.target.closest('#musicToggle') || e.target.closest('#soundToggle')) return;
       initAudio();
-      if (e.target.closest('#musicToggle')) return;
       startMusic();
     }
 
@@ -481,9 +476,10 @@
 
     document.addEventListener('pointerdown', onFirstInteract, true);
     document.addEventListener('keydown', onFirstInteract, true);
-    $('musicToggle').onclick = () => toggleMusic();
+    $('musicToggle').onclick = toggleAllAudio;
+    $('soundToggle').onclick = toggleAllAudio;
 
-    // Пробуємо стартувати одразу при завантаженні
+    updateAudioButtons();
     startMusic();
 
     /* ===== 2. Interactive Matrix/Particles Canvas ===== */

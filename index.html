@@ -406,32 +406,65 @@
       if (soundOn) beep(660, 0.06);
     };
 
-    /* ===== Background MP3 Music ===== */
+    /* ===== Background MP3 Music (Auto + First Gesture) ===== */
     let musicOn = false;
+    let userMuted = false;
     const bgMusic = $('bgMusic');
-    bgMusic.volume = 0.18;
+    bgMusic.volume = 0.08;
 
-    function toggleMusic(forceState) {
-      musicOn = typeof forceState === 'boolean' ? forceState : !musicOn;
+    function updateMusicBtn() {
       const btn = $('musicToggle');
+      btn.textContent = musicOn ? '♪ ON' : '♪ OFF';
+      btn.classList.toggle('active', musicOn);
+    }
+
+    function startMusic() {
+      if (musicOn || userMuted) return;
+      bgMusic.play().then(() => {
+        musicOn = true;
+        updateMusicBtn();
+        removeUnlockListeners();
+      }).catch(() => {
+        // Браузер заблокував автозапуск — чекаємо першого кліку
+      });
+    }
+
+    function toggleMusic() {
       if (musicOn) {
+        bgMusic.pause();
+        musicOn = false;
+        userMuted = true;
+        updateMusicBtn();
+      } else {
+        userMuted = false;
         bgMusic.play().then(() => {
-          btn.textContent = '♪ ON';
-          btn.classList.add('active');
+          musicOn = true;
+          updateMusicBtn();
+          removeUnlockListeners();
         }).catch(() => {
           musicOn = false;
-          btn.textContent = '♪ OFF';
-          btn.classList.remove('active');
+          updateMusicBtn();
           showToast(lang === 'uk' ? 'Файл bg-music.mp3 не знайдено' : 'bg-music.mp3 not found');
         });
-      } else {
-        bgMusic.pause();
-        btn.textContent = '♪ OFF';
-        btn.classList.remove('active');
       }
     }
 
+    function onFirstInteract(e) {
+      if (e.target.closest('#musicToggle')) return;
+      startMusic();
+    }
+
+    function removeUnlockListeners() {
+      document.removeEventListener('pointerdown', onFirstInteract, true);
+      document.removeEventListener('keydown', onFirstInteract, true);
+    }
+
+    document.addEventListener('pointerdown', onFirstInteract, true);
+    document.addEventListener('keydown', onFirstInteract, true);
     $('musicToggle').onclick = () => toggleMusic();
+
+    // Пробуємо стартувати одразу при завантаженні
+    startMusic();
 
     /* ===== 2. Interactive Matrix/Particles Canvas ===== */
     const canvas = $('bgCanvas');

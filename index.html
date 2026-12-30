@@ -7,16 +7,51 @@
   <style>
     :root { --h: 145; --neon: hsl(var(--h) 100% 57%); }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #030c09; color: #e8fff1; font: 16px system-ui, Arial; }
-    body:before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse at top, hsl(var(--h) 65% 18% / .5), transparent 65%); z-index: -1; pointer-events: none; }
-    .card { max-width: 550px; margin: 28px auto; padding: 28px; background: #0a1e16; border: 1px solid #236c4a; border-radius: 28px; text-align: center; position: relative; overflow: hidden; }
+    body { margin: 0; background: #030c09; color: #e8fff1; font: 16px system-ui, Arial; overflow-x: hidden; }
+    body:before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse at top, hsl(var(--h) 65% 18% / .5), transparent 65%); z-index: -2; pointer-events: none; }
+    #bgCanvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+    .card { max-width: 550px; margin: 28px auto; padding: 28px; background: rgba(10, 30, 22, 0.92); backdrop-filter: blur(6px); border: 1px solid #236c4a; border-radius: 28px; text-align: center; position: relative; overflow: hidden; }
     .card:after { content: ""; position: absolute; left: 5%; right: 5%; top: 0; height: 2px; background: var(--neon); box-shadow: 0 0 14px var(--neon); pointer-events: none; animation: scan 5s linear infinite; }
     @keyframes scan { to { top: 100%; } }
     .logo { display: block; width: 150px; height: 150px; object-fit: cover; border-radius: 50%; margin: 25px auto; border: 2px solid var(--neon); box-shadow: 0 0 25px #24e47b55; }
-    h1 { font-size: clamp(27px, 6vw, 40px); }
+    h1 { font-size: clamp(27px, 6vw, 40px); margin-bottom: 10px; }
     .micro { font-size: 12px; letter-spacing: 2px; color: var(--neon); font-weight: 700; }
-    .status { display: inline-block; padding: 9px 15px; border: 1px solid #397455; border-radius: 24px; margin: 12px; }
+    .status { display: inline-block; padding: 9px 15px; border: 1px solid #397455; border-radius: 24px; margin: 8px 4px; font-size: 14px; }
+
+    .nfc-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--neon);
+      border-radius: 20px;
+      background: #0d261b;
+      color: var(--neon);
+      font: 700 12px 'Courier New', monospace;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .badge:hover { background: #143828; transform: translateY(-1px); }
+    .badge.trusted { background: linear-gradient(90deg, #16442c, #1f5c3a); color: #b8ffd2; border-color: #6effaa; box-shadow: 0 0 12px rgba(37,220,125,.3); cursor: default; }
+
     hr { border: 0; height: 1px; background: var(--neon); opacity: .65; margin: 18px 0; box-shadow: 0 0 8px var(--neon); }
+    .btn-row { display: flex; gap: 8px; margin: 10px 0; align-items: stretch; }
+    .btn-row .btn { margin: 0; flex: 1; }
+    .copy-btn {
+      width: 52px;
+      flex-shrink: 0;
+      background: #102a1f;
+      border: 1px solid #2b6847;
+      border-radius: 14px;
+      color: var(--neon);
+      font-size: 18px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .copy-btn:hover { background: #163a2b; border-color: var(--neon); }
+
     .btn { display: block; width: 100%; padding: 17px; margin: 10px 0; background: #102a1f; border: 1px solid #2b6847; border-radius: 14px; color: #dcffe9; text-decoration: none; font: 700 16px system-ui; cursor: pointer; }
     .btn.primary { background: linear-gradient(90deg, #25dc7d, #a2ffb6); color: #062217; border: 0; }
     .lang { background: #102c20; color: white; border: 1px solid #4c8662; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
@@ -51,8 +86,17 @@
     .hidden { display: none !important; }
     .overlay { position: fixed; inset: 0; background: #020907ee; z-index: 10; display: grid; place-items: center; padding: 12px; }
     .terminal { width: min(590px, 100%); max-height: 94vh; overflow: auto; background: #081c13; border: 1px solid var(--neon); border-radius: 18px; padding: 18px; }
+    .modal-box { width: min(440px, 100%); background: #081c13; border: 1px solid var(--neon); border-radius: 18px; padding: 22px; text-align: left; }
+    .modal-box h3 { margin-top: 0; color: var(--neon); font-family: 'Courier New', monospace; }
+    .modal-box p { line-height: 1.5; font-size: 15px; }
     .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
     .top > div { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .overall-progress { margin: 12px 0 4px; text-align: left; }
+    .overall-label { display: flex; justify-content: space-between; font: 700 12px 'Courier New', monospace; color: var(--neon); margin-bottom: 5px; }
+    .overall-track { height: 8px; background: #102b1f; border: 1px solid #2b6847; border-radius: 8px; overflow: hidden; }
+    .overall-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #25dc7d, #a2ffb6); box-shadow: 0 0 10px var(--neon); transition: width .35s ease; }
+
     .npc { border: 1px solid #3a6b4e; border-radius: 12px; padding: 15px; text-align: center; margin: 15px 0; background: #10281c; }
     .npcArt { position: relative; width: 150px; margin: auto; }
     .npcArt img { width: 150px; height: 150px; object-fit: cover; border-radius: 14px; display: block; margin: 0 auto 8px; }
@@ -85,10 +129,36 @@
     .cipherOptions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
     .cipherOptions button { margin: 0; letter-spacing: 0.08em; }
     .progress { color: var(--neon); font-weight: 700; }
-    @media(prefers-reduced-motion: reduce) { .card:after, #boot .line, .larisa-title::before { animation: none; } }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f3322;
+      color: #c8ffe0;
+      border: 1px solid var(--neon);
+      padding: 11px 20px;
+      border-radius: 24px;
+      font: 700 14px system-ui;
+      box-shadow: 0 0 18px rgba(37, 220, 125, .35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media(prefers-reduced-motion: reduce) {
+      .card:after, #boot .line, .larisa-title::before { animation: none; }
+      #bgCanvas { display: none; }
+    }
   </style>
 </head>
 <body>
+  <canvas id="bgCanvas"></canvas>
+
   <div id="boot">
     <div>
       <strong>IDENTITY VERIFIED</strong>
@@ -103,11 +173,29 @@
     <img class="logo" id="logo" src="logo.png" alt="Логотип АБ">
     <h1 data-uk="Баранець Артем" data-en="Baranets Artem">Баранець Артем</h1>
     <div class="status" data-uk="● ЦИФРОВИЙ ПРОФІЛЬ / ОНЛАЙН" data-en="● DIGITAL PROFILE / ONLINE">● ЦИФРОВИЙ ПРОФІЛЬ / ОНЛАЙН</div>
+    <div class="nfc-row">
+      <button id="nfcBadge" class="badge" type="button">◉ NTAG216 · ACTIVE</button>
+      <span id="trustedBadge" class="badge trusted hidden" data-uk="★ ACCESS: TRUSTED" data-en="★ ACCESS: TRUSTED">★ ACCESS: TRUSTED</span>
+    </div>
+
     <button id="saveMain" class="btn primary" data-uk="✦ Зберегти мій контакт" data-en="✦ Save my contact">✦ Зберегти мій контакт</button>
-    <a class="btn" href="https://t.me/MagicDistortion" data-uk="✈ Телеграм" data-en="✈ Telegram">✈ Телеграм</a>
-    <a class="btn" href="https://wa.me/380662252039">◉ WhatsApp</a>
-    <a class="btn" href="https://www.instagram.com/magicdistortion" data-uk="◎ Інстаграм" data-en="◎ Instagram">◎ Інстаграм</a>
-    <a class="btn" href="mailto:magicdistortion@gmail.com">✉ Email</a>
+
+    <div class="btn-row">
+      <a class="btn" href="https://t.me/MagicDistortion" data-uk="✈ Телеграм" data-en="✈ Telegram">✈ Телеграм</a>
+      <button class="copy-btn" type="button" data-copy="@MagicDistortion" title="Копіювати нік">⧉</button>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="https://wa.me/380662252039">◉ WhatsApp</a>
+      <button class="copy-btn" type="button" data-copy="+380662252039" title="Копіювати номер">⧉</button>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="https://www.instagram.com/magicdistortion" data-uk="◎ Інстаграм" data-en="◎ Instagram">◎ Інстаграм</a>
+      <button class="copy-btn" type="button" data-copy="https://www.instagram.com/magicdistortion" title="Копіювати посилання">⧉</button>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="mailto:magicdistortion@gmail.com">✉ Email</a>
+      <button class="copy-btn" type="button" data-copy="magicdistortion@gmail.com" title="Копіювати Email">⧉</button>
+    </div>
     <a class="btn" href="https://lichess.org/@/MagicDistortioN">♞ Lichess</a>
     <a class="btn" href="https://www.chess.com/member/rainua">♟ Chess.com</a>
     <hr>
@@ -118,15 +206,38 @@
     </button>
   </main>
 
+  <section id="nfcModal" class="overlay hidden">
+    <div class="modal-box">
+      <div class="top">
+        <h3>NTAG216 · NFC IMPLANT</h3>
+        <button id="closeNfc" class="lang">✕</button>
+      </div>
+      <p data-uk="Ця цифрова візитка відкривається через вживлений у руку пасивний NFC-чіп стандарту NTAG216 (13.56 МГц). Він не має батарейки й живиться лише від магнітного поля смартфона під час дотику." data-en="This digital card opens via a passive NTAG216 NFC microchip implanted in the hand (13.56 MHz). It has no battery and is powered solely by your phone's magnetic field when tapped.">Ця цифрова візитка відкривається через вживлений у руку пасивний NFC-чіп стандарту NTAG216 (13.56 МГц). Він не має батарейки й живиться лише від магнітного поля смартфона під час дотику.</p>
+      <p data-uk="Чіп неможливо відстежити на відстані — він зчитується лише впритул і зберігає тільки це посилання." data-en="The chip cannot be tracked from a distance — it only responds at close contact and stores nothing but this link.">Чіп неможливо відстежити на відстані — він зчитується лише впритул і зберігає тільки це посилання.</p>
+    </div>
+  </section>
+
   <section id="secret" class="overlay hidden">
     <div class="terminal">
       <div class="top">
         <span class="larisa-title">LARISA PROTOCOL</span>
         <div>
+          <button id="soundToggle" class="lang" title="Звук / Sound">🔊</button>
           <button id="secretLang" class="lang">EN</button>
           <button id="close" class="lang">✕</button>
         </div>
       </div>
+
+      <div class="overall-progress">
+        <div class="overall-label">
+          <span data-uk="ПРОГРЕС" data-en="PROGRESS">ПРОГРЕС</span>
+          <span id="overallText">0/10</span>
+        </div>
+        <div class="overall-track">
+          <div id="overallFill" class="overall-fill"></div>
+        </div>
+      </div>
+
       <h2 id="stageTitle">Термінал Лариси</h2>
       <div class="npc">
         <div class="npcArt">
@@ -188,11 +299,133 @@
     </div>
   </section>
 
+  <div id="toast"></div>
+
   <script>
     const $ = id => document.getElementById(id);
     let lang = 'uk', stage = 'welcome', hackIndex = 0, chessIndex = 0, iqIndex = 0, iqVariant = 0;
     let wrong = 0, chosen = null, step = 0, busy = false, hit = 0, lastHit = 0;
     let lastMessage = 'hackWin', lastNpcKey = 'welcome', lastNpcVariant = 0;
+    let trialsDone = 0;
+    let soundOn = true;
+    let audioCtx = null;
+
+    /* ===== 1. Web Audio Synth ===== */
+    function beep(freq = 440, dur = 0.08, type = 'sine', vol = 0.06) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    const playSuccess = () => { beep(523, 0.09, 'triangle', 0.07); setTimeout(() => beep(659, 0.09, 'triangle', 0.07), 80); setTimeout(() => beep(784, 0.14, 'triangle', 0.07), 160); };
+    const playFail = () => { beep(190, 0.14, 'sawtooth', 0.05); setTimeout(() => beep(140, 0.18, 'sawtooth', 0.05), 110); };
+    const playWin = () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.08), i * 110)); };
+
+    $('soundToggle').onclick = () => {
+      soundOn = !soundOn;
+      $('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) beep(660, 0.06);
+    };
+
+    /* ===== 2. Interactive Matrix/Particles Canvas ===== */
+    const canvas = $('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [], pointer = { x: -999, y: -999 };
+    const glyphs = ['0', '1', '◇', '△', 'A', 'F', '7', 'E'];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(48, Math.floor((canvas.width * canvas.height) / 26000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: 0.25 + Math.random() * 0.55,
+        char: glyphs[Math.floor(Math.random() * glyphs.length)],
+        size: 11 + Math.random() * 6,
+        alpha: 0.08 + Math.random() * 0.14
+      }));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+    window.addEventListener('pointerleave', () => { pointer.x = -999; pointer.y = -999; });
+    resizeCanvas();
+
+    function drawBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const h = getComputedStyle(document.documentElement).getPropertyValue('--h') || 145;
+      for (const p of particles) {
+        const dx = p.x - pointer.x, dy = p.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 110 && dist > 0) {
+          p.x += (dx / dist) * 1.4;
+          p.y += (dy / dist) * 1.4;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y > canvas.height + 20) { p.y = -15; p.x = Math.random() * canvas.width; }
+        if (p.x < -15) p.x = canvas.width + 15;
+        if (p.x > canvas.width + 15) p.x = -15;
+
+        ctx.fillStyle = `hsla(${h}, 100%, 60%, ${dist < 130 ? p.alpha + 0.25 : p.alpha})`;
+        ctx.font = `${p.size}px "Courier New", monospace`;
+        ctx.fillText(p.char, p.x, p.y);
+      }
+      requestAnimationFrame(drawBg);
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) drawBg();
+
+    /* ===== 4. Progress Bar & localStorage Trusted Badge ===== */
+    function updateOverallProgress(done) {
+      trialsDone = Math.max(0, Math.min(10, done));
+      $('overallText').textContent = `${trialsDone}/10`;
+      $('overallFill').style.width = `${trialsDone * 10}%`;
+    }
+    function applyTrusted() {
+      if (localStorage.getItem('larisa_trusted') === '1') {
+        $('trustedBadge').classList.remove('hidden');
+      }
+    }
+    applyTrusted();
+
+    /* ===== 5. Copy to Clipboard + Toast ===== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.onclick = async () => {
+        const val = btn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(val);
+          beep(700, 0.05, 'sine', 0.05);
+          showToast(lang === 'uk' ? `Скопійовано: ${val}` : `Copied: ${val}`);
+        } catch (e) {
+          showToast(lang === 'uk' ? 'Не вдалося скопіювати' : 'Copy failed');
+        }
+      };
+    });
+
+    /* ===== 6. NFC Info Modal ===== */
+    $('nfcBadge').onclick = () => { beep(560, 0.05); $('nfcModal').classList.remove('hidden'); };
+    $('closeNfc').onclick = () => $('nfcModal').classList.add('hidden');
+    $('nfcModal').onclick = e => { if (e.target === $('nfcModal')) $('nfcModal').classList.add('hidden'); };
 
     const larisaPortraits = {
       hack: 'rat-hack.png',
@@ -326,12 +559,14 @@
       if (now - lastHit > 2500) hit = 0;
       lastHit = now;
       hit++;
+      beep(320 + hit * 95, 0.07, 'triangle', 0.07);
       ratBtn.style.transform = `scale(${1 + hit * 0.04}) rotate(${hit % 2 ? -10 : 10}deg)`;
       ratBtn.style.boxShadow = `0 0 ${8 + hit * 6}px var(--neon)`;
       if (hit >= 5) {
         hit = 0;
         ratBtn.style.transform = '';
         ratBtn.style.boxShadow = '';
+        updateOverallProgress(0);
         show('welcome');
         $('secret').classList.remove('hidden');
       }
@@ -371,12 +606,20 @@
         b.disabled = hackStep === 0 ? r !== 0 : (hackStep % 2 === 1 ? c !== hackLast[1] : r !== hackLast[0]);
         if (hackLast && r === hackLast[0] && c === hackLast[1]) b.disabled = true;
         b.onclick = () => {
+          beep(480, 0.04, 'sine', 0.04);
           const t = targets[hackIndex], x = codes[r][c];
           hackMatched = x === t[hackMatched] ? hackMatched + 1 : x === t[0] ? 1 : 0;
           hackLast = [r, c]; hackStep++;
-          if (hackMatched === t.length) { lastMessage = 'hackWin'; show('transition', lastMessage); }
-          else {
-            if (t.length + 2 - hackStep < t.length - hackMatched) { hackStep = 0; hackLast = null; hackMatched = 0; say('hackFail'); }
+          if (hackMatched === t.length) {
+            playSuccess();
+            updateOverallProgress(hackIndex + 1);
+            lastMessage = 'hackWin';
+            show('transition', lastMessage);
+          } else {
+            if (t.length + 2 - hackStep < t.length - hackMatched) {
+              playFail();
+              hackStep = 0; hackLast = null; hackMatched = 0; say('hackFail');
+            }
             drawHack();
           }
         };
@@ -424,13 +667,19 @@
     function chessClick(sq) {
       if (busy) return;
       if (!chosen) {
-        if ('♔♕♖♗♘♙'.includes(pieces[sq] || '') && pieces[sq]) { chosen = sq; drawChess(); }
+        if ('♔♕♖♗♘♙'.includes(pieces[sq] || '') && pieces[sq]) { chosen = sq; beep(420, 0.03); drawChess(); }
         return;
       }
       const [a, b] = puzzles[chessIndex].moves[step];
       if (chosen === a && sq === b) {
-        move(a, b); step++; chosen = null; drawChess();
-        if (step === 5) { lastMessage = 'chessWin'; show('transition', lastMessage); return; }
+        move(a, b); step++; chosen = null; beep(520, 0.05); drawChess();
+        if (step === 5) {
+          playSuccess();
+          updateOverallProgress(3 + chessIndex + 1);
+          lastMessage = 'chessWin';
+          show('transition', lastMessage);
+          return;
+        }
         busy = true;
         setTimeout(() => {
           if (stage !== 'chess') return;
@@ -438,6 +687,7 @@
           move(c, d); step++; busy = false; drawChess();
         }, 550);
       } else {
+        playFail();
         chosen = null; wrong++;
         if (wrong >= 3) setupChess(); else drawChess();
         say('chessFail');
@@ -471,9 +721,12 @@
         const b = document.createElement('button'); b.className = 'btn'; b.textContent = x;
         b.onclick = () => {
           if (i === q.a) {
+            playSuccess();
+            updateOverallProgress(6 + iqIndex + 1);
             lastMessage = 'iqWin';
             show('transition', lastMessage);
           } else {
+            playFail();
             wrong++;
             if (wrong >= 3) {
               wrong = 0;
@@ -502,8 +755,13 @@
         b.textContent = word;
         b.onclick = () => {
           if (i === cipherAnswer) {
+            playWin();
+            updateOverallProgress(10);
+            localStorage.setItem('larisa_trusted', '1');
+            applyTrusted();
             show('win', 'win');
           } else {
+            playFail();
             say('cipherFail');
           }
         };
@@ -512,6 +770,7 @@
     }
 
     function next() {
+      beep(540, 0.05);
       if (lastMessage === 'hackWin') {
         hackIndex++;
         if (hackIndex < 3) { setupHack(); show('hack'); }
@@ -530,7 +789,7 @@
     }
 
     $('next').onclick = next;
-    $('start').onclick = () => { hackIndex = 0; setupHack(); show('hack'); };
+    $('start').onclick = () => { beep(600, 0.06); hackIndex = 0; updateOverallProgress(0); setupHack(); show('hack'); };
     setInterval(() => { document.documentElement.style.setProperty('--h', Math.round(155 + 85 * Math.sin(Date.now() / 1000 * 2 * Math.PI / 12))); }, 160);
     setPortrait('welcome');
   </script>

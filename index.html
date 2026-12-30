@@ -380,7 +380,7 @@
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
-    function beep(freq = 440, dur = 0.08, type = 'sine', vol = 0.06) {
+    function beep(freq = 440, dur = 0.08, type = 'sine', vol = 0.18) {
       if (!soundOn) return;
       try {
         initAudio();
@@ -396,9 +396,9 @@
         osc.stop(audioCtx.currentTime + dur);
       } catch (e) {}
     }
-    const playSuccess = () => { beep(523, 0.09, 'triangle', 0.07); setTimeout(() => beep(659, 0.09, 'triangle', 0.07), 80); setTimeout(() => beep(784, 0.14, 'triangle', 0.07), 160); };
-    const playFail = () => { beep(190, 0.14, 'sawtooth', 0.05); setTimeout(() => beep(140, 0.18, 'sawtooth', 0.05), 110); };
-    const playWin = () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.08), i * 110)); };
+    const playSuccess = () => { beep(523, 0.09, 'triangle', 0.22); setTimeout(() => beep(659, 0.09, 'triangle', 0.22), 80); setTimeout(() => beep(784, 0.14, 'triangle', 0.24), 160); };
+    const playFail = () => { beep(190, 0.14, 'sawtooth', 0.16); setTimeout(() => beep(140, 0.18, 'sawtooth', 0.16), 110); };
+    const playWin = () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.25), i * 110)); };
 
     $('soundToggle').onclick = () => {
       soundOn = !soundOn;
@@ -409,7 +409,7 @@
     /* ===== Background MP3 Music ===== */
     let musicOn = false;
     const bgMusic = $('bgMusic');
-    bgMusic.volume = 0.45;
+    bgMusic.volume = 0.18;
 
     function toggleMusic(forceState) {
       musicOn = typeof forceState === 'boolean' ? forceState : !musicOn;
@@ -509,7 +509,7 @@
         const val = btn.dataset.copy;
         try {
           await navigator.clipboard.writeText(val);
-          beep(700, 0.05, 'sine', 0.05);
+          beep(700, 0.05, 'sine', 0.18);
           showToast(lang === 'uk' ? `Скопійовано: ${val}` : `Copied: ${val}`);
         } catch (e) {
           showToast(lang === 'uk' ? 'Не вдалося скопіювати' : 'Copy failed');
@@ -655,7 +655,7 @@
       if (now - lastHit > 2500) hit = 0;
       lastHit = now;
       hit++;
-      beep(320 + hit * 95, 0.07, 'triangle', 0.07);
+      beep(320 + hit * 95, 0.07, 'triangle', 0.22);
       ratBtn.style.transform = `scale(${1 + hit * 0.04}) rotate(${hit % 2 ? -10 : 10}deg)`;
       ratBtn.style.boxShadow = `0 0 ${8 + hit * 6}px var(--neon)`;
       if (hit >= 5) {
@@ -711,7 +711,7 @@
         b.disabled = hackStep === 0 ? r !== 0 : (hackStep % 2 === 1 ? c !== hackLast[1] : r !== hackLast[0]);
         if (hackLast && r === hackLast[0] && c === hackLast[1]) b.disabled = true;
         b.onclick = () => {
-          beep(480, 0.04, 'sine', 0.04);
+          beep(480, 0.04, 'sine', 0.16);
           const t = targets[hackIndex], x = codes[r][c];
           hackMatched = x === t[hackMatched] ? hackMatched + 1 : x === t[0] ? 1 : 0;
           hackLast = [r, c]; hackStep++;
